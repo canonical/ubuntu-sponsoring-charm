@@ -1,0 +1,65 @@
+# This file configures Charmcraft.
+# See https://juju.is/docs/sdk/charmcraft-config for guidance.
+
+# (Required)
+name: ubuntu-sponsoring-charm
+
+# (Recommended)
+title: Ubuntu Sponsoring website charm.
+
+# (Required)
+summary: Ubuntu Sponsoring website charm.
+
+# (Required)
+description: |
+  Charm of the Ubuntu Sponsoring website.
+
+# (Required for 'charm' type)
+# (Required)
+type: charm
+base: ubuntu@22.04
+platforms:
+  amd64:
+
+charm-libs:
+  - lib: operator_libs_linux.apt
+    version: "0"
+  - lib: operator_libs_linux.systemd
+    version: "1"
+  - lib: traefik_k8s.ingress
+    version: "2"
+
+# (Optional) Configuration options for the charm
+# This config section defines charm config options, and populates the Configure
+# tab on Charmhub.
+# More information on this section at https://juju.is/docs/sdk/charmcraft-yaml#heading--config
+# General configuration documentation: https://juju.is/docs/sdk/config
+config:
+  options:
+    # An example config option to customise the log level of the workload
+    branch:
+      description: |
+        Choose which package branch to deploy -- development or release
+      default: "release"
+      type: string
+    lp-secret-id:
+      type: secret
+      description: lp token
+
+requires:
+  ingress:
+    interface: ingress
+    limit: 1
+    optional: true
+
+parts:
+  us-charm:
+    plugin: uv
+    source: .
+    build-snaps: [astral-uv]
+  
+  conf:
+    plugin: dump
+    source: conf
+
+    
